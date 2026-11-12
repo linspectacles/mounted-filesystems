@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "linspectacles-mounted-filesystems",
+  "name": "Mounted Filesystems",
+  "version": "0.0.12",
+  "author": "brunonlinespace",
+  "editor": "brunonlinespace",
+  "publisher": "brunonlinespace",
+  "organization_id": "linspectacles",
+  "organization_url": "https://github.com/linspectacles/",
+  "repository": "https://github.com/linspectacles/mounted-filesystems",
+  "order": 50,
+  "entrypoint": "mounted_filesystems/applet.py",
+  "factory": "create_applet",
+  "standalone": "standalone.py",
+  "description": "Mounted filesystem inventory and capacity inspector with read-only mountinfo topology, access state, filesystem limits, namespace context, and reported relationships.",
+  "platforms": [
+    "linux"
+  ],
+  "read_only": true
+}
