@@ -1,3 +1,13 @@
+# Mounted Filesystems
+
+**Expose. Explore. Explain.**
+
+Mounted Filesystems is a read-only mounted-filesystem inventory and capacity inspector built around `/proc/self/mountinfo`, with lazy selected-filesystem structural details for supported filesystems.
+
+Current release: **0.0.12**
+
+Repository: <https://github.com/linspectacles/mounted-filesystems>
+
 <p align="center">
   <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/mounted-filesystems.png">
     <img
@@ -8,21 +18,11 @@
   </a>
 </p>
 
-# Mounted Filesystems
-
-**Expose. Explore. Explain.**
-
-Mounted Filesystems is a read-only mounted-filesystem inventory and capacity inspector built around `/proc/self/mountinfo`.
-
-Current release: **0.0.12**
-
-Repository: <https://github.com/linspectacles/mounted-filesystems>
-
 ## What Mounted Filesystems is
 
-Mounted Filesystems answers a focused question: **what is mounted in this process's mount namespace, and what topology and access state is reported?**
+Mounted Filesystems answers a focused question: **what is mounted in this process's mount namespace, what topology and access state is reported, and what deeper filesystem structure is available for the selected mount?**
 
-It keeps acquisition and interpretation close to the Linux interfaces actually used by the applet. When a source is unavailable, restricted, or does not report a field, the README does not imply that the applet can manufacture the missing information.
+The applet reports information available from its documented Linux sources. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
 
 ## Highlights
 
@@ -31,13 +31,19 @@ It keeps acquisition and interpretation close to the Linux interfaces actually u
 - Mount namespace identity from `/proc/self/ns/mnt`.
 - Conservative parent/child, same-source and same-major:minor relationships from mountinfo.
 - Btrfs `subvol=` / `subvolid=` shown only when mountinfo explicitly reports them.
+- Lazy selected-filesystem structural details for **ext4, XFS and Btrfs**.
+- Explicit **Map...** action using `FS_IOC_GETFSMAP`; it is not part of ordinary Refresh.
 
 ## Data sources and acquisition
 
 - `/proc/self/mountinfo` and `/proc/self/ns/mnt`.
 - Python `os.statvfs(mount_point)`.
+- ext4: `/proc/fs/ext4/<device>/mb_groups` plus selected `/sys/fs/ext4/<device>/` fields.
+- XFS: `XFS_IOC_FSGEOMETRY` and `XFS_IOC_AG_GEOMETRY`.
+- Btrfs: `BTRFS_IOC_FS_INFO`, `BTRFS_IOC_DEV_INFO` and `BTRFS_IOC_SPACE_INFO`.
+- `FS_IOC_GETFSMAP` only for explicit physical-map acquisition.
 
-The applet uses those sources according to the acquisition paths implemented in this release.
+The applet uses those sources according to the acquisition paths implemented in this release. Optional tools or privileged helpers only affect the views/actions that explicitly use them; they are not treated as silent substitutes for unrelated sources.
 
 ## Interface
 
@@ -47,13 +53,14 @@ The applet's **Options** surface provides the presentation/source/about controls
 
 ## Read-only and scope boundaries
 
-Mounted Filesystems does not mount, unmount or remount filesystems, parse raw `/dev/*`, inspect block-device topology, walk file trees for ownership, or perform filesystem repair/scrub/balance/resize/defragment/trim operations. Unsupported filesystem types remain valid mount rows.
+Mounted Filesystems does not mount, unmount or remount filesystems, parse raw `/dev/*`, inspect block-device topology, walk file trees for ownership, or perform filesystem repair/scrub/balance/resize/defragment/trim operations. Unsupported filesystem types remain valid mount rows without fabricated deep details.
 
 ## Useful keyboard shortcuts
 
 | Command | Shortcut |
 | --- | --- |
 | Show / hide Metadata Details | `F3` |
+| Filesystem Details | `F4` |
 | Toggle Horizontal / Vertical details | `Ctrl+L` |
 | Refresh | `Shift+F5` |
 | Options | `Ctrl+/` |
@@ -74,9 +81,19 @@ python -m pip install PyQt6
 python3 linspectacles_mounted_filesystems/standalone.py
 ```
 
-Linux procfs interfaces mentioned in **Data sources and acquisition** are applet-specific runtime inputs. A missing source is handled by the applet's existing availability/error path; it is not replaced here with an invented dependency or capability.
+Linux commands, procfs/sysfs interfaces, system services, or optional helpers mentioned in **Data sources and acquisition** are applet-specific runtime inputs. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
 
 No RPM installation instructions are included in this README.
+
+## LinSpectacles Hub
+
+This applet can run independently, but it can also be installed and used inside **[LinSpectacles Hub](https://github.com/linspectacles/linspectacles-hub)**.
+
+LinSpectacles Hub is the optional workbench for the LinSpectacles applet family. It provides shared applet discovery, navigation and management while each inspector remains independently runnable.
+
+To install a portable or user applet through the Hub, open **Configuration... → Applets** and add the applet ZIP. Once discovered, the applet can be enabled and opened from the Hub navigation.
+
+System-installed applets are discovered by the Hub from its system applet store and remain managed by the system package manager.
 
 ## Source layout and LinSpectacles integration
 
@@ -97,7 +114,7 @@ linspectacles_mounted_filesystems/
     └── mountinfo.py
 ```
 
-`applet.json` supplies the LinSpectacles applet identity and entrypoint metadata. `standalone.py` launches the applet directly, while the package's applet factory provides the host-loadable LinSpectacles integration used by the source.
+`applet.json` defines the applet's LinSpectacles identity and integration metadata. `standalone.py` provides direct standalone launching, while the applet entrypoint allows the same inspector to run inside LinSpectacles Hub.
 
 ## Configuration
 
@@ -114,6 +131,7 @@ GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
 ## Links
 
 - LinSpectacles organisation: <https://github.com/linspectacles/>
+- LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
 - Repository: <https://github.com/linspectacles/mounted-filesystems>
 - Issues: <https://github.com/linspectacles/mounted-filesystems/issues>
 
