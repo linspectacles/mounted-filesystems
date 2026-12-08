@@ -2,25 +2,25 @@
 
 **Expose. Explore. Explain.**
 
-Mounted Filesystems is a read-only mounted-filesystem inventory and capacity inspector built around `/proc/self/mountinfo`, with lazy selected-filesystem structural details for supported filesystems.
+Mounted Filesystems is a read-only mounted-filesystem inventory and capacity inspector built around `/proc/self/mountinfo`, with selected-mount capacity, filesystem limits, namespace context and reported mount relationships.
 
 Current release: **0.0.12**
 
 Repository: <https://github.com/linspectacles/mounted-filesystems>
 
 <p align="center">
-  <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/mounted-filesystems.png">
+  <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/applets/mounted-filesystems.png">
     <img
-      src="https://raw.githubusercontent.com/brunonlinespace/brunonlinespace/main/linspectacles/mounted-filesystems.png"
+      src="https://raw.githubusercontent.com/linspectacles/linspectacles/main/screenshots/applets/mounted-filesystems.png"
       alt="Mounted Filesystems screenshot"
       width="900"
     >
   </a>
 </p>
 
-## What Mounted Filesystems is
+## Overview
 
-Mounted Filesystems answers a focused question: **what is mounted in this process's mount namespace, what topology and access state is reported, and what deeper filesystem structure is available for the selected mount?**
+Mounted Filesystems answers a focused question: **what is mounted in this process's mount namespace, what topology and access state is reported, and what capacity and filesystem limits are available for the selected mount?**
 
 The applet reports information available from its documented Linux sources. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
 
@@ -31,36 +31,29 @@ The applet reports information available from its documented Linux sources. Data
 - Mount namespace identity from `/proc/self/ns/mnt`.
 - Conservative parent/child, same-source and same-major:minor relationships from mountinfo.
 - Btrfs `subvol=` / `subvolid=` shown only when mountinfo explicitly reports them.
-- Lazy selected-filesystem structural details for **ext4, XFS and Btrfs**.
-- Explicit **Map...** action using `FS_IOC_GETFSMAP`; it is not part of ordinary Refresh.
+- Selected-mount capacity distinguishes free space from space available to an ordinary user, with block/fragment counts, inode/file counts and maximum filename length where reported.
 
 ## Data sources and acquisition
 
 - `/proc/self/mountinfo` and `/proc/self/ns/mnt`.
 - Python `os.statvfs(mount_point)`.
-- ext4: `/proc/fs/ext4/<device>/mb_groups` plus selected `/sys/fs/ext4/<device>/` fields.
-- XFS: `XFS_IOC_FSGEOMETRY` and `XFS_IOC_AG_GEOMETRY`.
-- Btrfs: `BTRFS_IOC_FS_INFO`, `BTRFS_IOC_DEV_INFO` and `BTRFS_IOC_SPACE_INFO`.
-- `FS_IOC_GETFSMAP` only for explicit physical-map acquisition.
-
-The applet uses those sources according to the acquisition paths implemented in this release. Optional tools or privileged helpers only affect the views/actions that explicitly use them; they are not treated as silent substitutes for unrelated sources.
+- Mount relationships derived from mountinfo; Btrfs subvolume values are reported only when explicitly present in mount options.
 
 ## Interface
 
 Mounted Filesystems follows the LinSpectacles inventory + **Metadata Details** pattern where applicable: an acquired inventory remains separate from the details for the selected record, and search/filter controls operate on the data the applet has actually collected.
 
-The applet's **Options** surface provides the presentation/source/about controls implemented by this release, together with export controls where present in the source. Applet-specific actions remain explicit rather than being folded into background collection.
+**Options** provides **Appearance**, **Sources**, **Export**, and **About**.
 
 ## Read-only and scope boundaries
 
-Mounted Filesystems does not mount, unmount or remount filesystems, parse raw `/dev/*`, inspect block-device topology, walk file trees for ownership, or perform filesystem repair/scrub/balance/resize/defragment/trim operations. Unsupported filesystem types remain valid mount rows without fabricated deep details.
+Mounted Filesystems does not mount, unmount or remount filesystems, parse raw `/dev/*`, inspect block-device topology, walk file trees for ownership, or perform filesystem repair/scrub/balance/resize/defragment/trim operations. Unrecognised filesystem types remain in the mount inventory. Filesystem structural inspection and physical mapping are outside this applet’s scope.
 
 ## Useful keyboard shortcuts
 
 | Command | Shortcut |
 | --- | --- |
 | Show / hide Metadata Details | `F3` |
-| Filesystem Details | `F4` |
 | Toggle Horizontal / Vertical details | `Ctrl+L` |
 | Refresh | `Shift+F5` |
 | Options | `Ctrl+/` |
@@ -74,16 +67,14 @@ The supplied source is directly runnable on Linux. The Python-side requirements 
 
 Create a local virtual environment if you do not already have the required Python packages in the environment you want to use:
 
+The standalone launcher imports the `linspectacles_mounted_filesystems` package. If your extracted source folder has a different name (for example, `mounted-filesystems-main` after downloading from GitHub), rename it to `linspectacles_mounted_filesystems` first. Run the following commands from its parent directory:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install PyQt6
 python3 linspectacles_mounted_filesystems/standalone.py
 ```
-
-Linux commands, procfs/sysfs interfaces, system services, or optional helpers mentioned in **Data sources and acquisition** are applet-specific runtime inputs. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
-
-No RPM installation instructions are included in this README.
 
 ## LinSpectacles Hub
 
@@ -103,9 +94,9 @@ The applet source is contained in:
 linspectacles_mounted_filesystems/
 ├── __init__.py
 ├── applet.json
-├── standalone.py
-├── README.md
 ├── LICENSE
+├── README.md
+├── standalone.py
 └── mounted_filesystems/
     ├── __init__.py
     ├── _support.py
@@ -118,11 +109,9 @@ linspectacles_mounted_filesystems/
 
 ## Configuration
 
-Presentation and inspection preferences are persisted only through the settings mechanisms already implemented by the applet. Persisted UI state does not grant the applet permission to modify the inspected Linux subsystem.
+The applet saves Metadata Details layout.
 
-## Scope
-
-Mounted Filesystems is intentionally specialist. Related Linux information that belongs to another LinSpectacles subsystem remains outside this applet rather than being inferred or duplicated here.
+Persisted UI state does not grant the applet permission to modify the inspected Linux subsystem.
 
 ## License
 
@@ -132,6 +121,7 @@ GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
 
 - LinSpectacles organisation: <https://github.com/linspectacles/>
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
+- LinSpectacles Fedora COPR: <https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/>
 - Repository: <https://github.com/linspectacles/mounted-filesystems>
 - Issues: <https://github.com/linspectacles/mounted-filesystems/issues>
 
